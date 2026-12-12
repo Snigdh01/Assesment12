@@ -1,0 +1,153 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --navy: #0a1d37;
+  --emerald: #0e7c66;
+  --gold: #c9a24b;
+  --cream: #f7f4ee;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: #1e293b;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #0e7c66;
+  color: white;
+}
+
+@layer components {
+  .font-display {
+    font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  }
+
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+
+  .card {
+    @apply rounded-2xl border border-navy-900/10 bg-white shadow-card;
+  }
+
+  .card-muted {
+    @apply rounded-2xl border border-navy-900/10 bg-cream/70;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-emerald-600 text-white hover:bg-emerald-700;
+  }
+
+  .btn-navy {
+    @apply btn bg-navy-900 text-white hover:bg-navy-800;
+  }
+
+  .btn-gold {
+    @apply btn bg-gold-500 text-navy-950 hover:bg-gold-400;
+  }
+
+  .btn-outline {
+    @apply btn border border-navy-900/15 bg-white text-navy-900 hover:border-emerald-600 hover:text-emerald-700;
+  }
+
+  .btn-ghost {
+    @apply btn text-navy-800 hover:bg-navy-900/5;
+  }
+
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700;
+  }
+
+  .btn-sm {
+    @apply rounded-lg px-3 py-1.5 text-xs;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-navy-900/15 bg-white px-3.5 py-2.5 text-sm text-slateink shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-navy-800/70;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.22em] text-gold-500;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide;
+  }
+  .badge-green {
+    @apply badge bg-emerald-100 text-emerald-700;
+  }
+  .badge-amber {
+    @apply badge bg-amber-100 text-amber-700;
+  }
+  .badge-red {
+    @apply badge bg-red-100 text-red-700;
+  }
+  .badge-blue {
+    @apply badge bg-sky-100 text-sky-700;
+  }
+  .badge-slate {
+    @apply badge bg-slate-100 text-slate-600;
+  }
+  .badge-gold {
+    @apply badge bg-gold-100 text-amber-800;
+  }
+
+  .table-wrap {
+    @apply overflow-x-auto rounded-2xl border border-navy-900/10 bg-white;
+  }
+  .data-table {
+    @apply w-full min-w-[640px] border-collapse text-left text-sm;
+  }
+  .data-table thead th {
+    @apply border-b border-navy-900/10 bg-cream/70 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-navy-800/60;
+  }
+  .data-table tbody td {
+    @apply border-b border-navy-900/5 px-4 py-3 align-top text-slate-700;
+  }
+  .data-table tbody tr:hover {
+    @apply bg-cream/40;
+  }
+
+  .link {
+    @apply font-semibold text-emerald-700 underline-offset-4 hover:underline;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-xl bg-navy-900/10;
+  }
+
+  .section-title {
+    @apply font-display text-2xl font-semibold tracking-tight text-navy-950 sm:text-3xl;
+  }
+}
+
+/* Focus visibility for keyboard navigation */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #0e7c66;
+  outline-offset: 2px;
+}

@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /$
+Disallow: /dashboard
+Disallow: /quotes
+Disallow: /policies
+Disallow: /claims
+Disallow: /underwriting
+Disallow: /appeals
+Disallow: /settlements
+Disallow: /customers
+Disallow: /users
+Disallow: /audit
+Disallow: /integrations
+Disallow: /analytics

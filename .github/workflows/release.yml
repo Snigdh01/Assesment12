@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish:
+    name: Build, test and publish images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify tests before release
+        run: |
+          npm ci --no-audit --no-fund --prefix apps/api
+          npm run build --prefix apps/api
+          npm test --prefix apps/api
+          npm ci --no-audit --no-fund --prefix apps/web
+          npm test --prefix apps/web
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push API
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: true
+          tags: ghcr.io/${{ github.repository }}/api:${{ github.ref_name }}
+      - name: Build and push web
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          build-args: NEXT_PUBLIC_API_URL=/api/v1
+          tags: ghcr.io/${{ github.repository }}/web:${{ github.ref_name }}
+      - name: Build and push pricing
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: services/pricing-analytics/Dockerfile
+          push: true
+          tags: ghcr.io/${{ github.repository }}/pricing:${{ github.ref_name }}
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body: |
+            InsureCore ${{ github.ref_name }} — see docs/assessments.md for the
+            assessment evidence map and docs/test-report.md for the test record.

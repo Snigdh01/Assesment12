@@ -1,0 +1,12 @@
+# Reviewers for policy-critical paths.
+# Rating and eligibility changes require two reviewers from the underwriting
+# and engineering owners before merge (enforced by the main branch ruleset).
+
+*                                   @insurecore/engineering
+
+/apps/api/src/services/rating.ts     @insurecore/engineering @insurecore/underwriting
+/apps/api/src/services/eligibility.ts @insurecore/engineering @insurecore/underwriting
+/apps/api/src/services/claims.ts     @insurecore/engineering @insurecore/claims
+/services/pricing-analytics/rating.py @insurecore/engineering @insurecore/underwriting
+/database/                            @insurecore/engineering @insurecore/data
+/.github/workflows/                   @insurecore/engineering

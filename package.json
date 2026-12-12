@@ -1,0 +1,24 @@
+{
+  "name": "insurecore",
+  "version": "1.0.0",
+  "private": true,
+  "description": "InsureCore - Digital Insurance Policy, Underwriting & Claims Management Platform (Assessments 01-15)",
+  "scripts": {
+    "dev:api": "npm --prefix apps/api run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:py": "python -m uvicorn main:app --app-dir services/pricing-analytics --port 8001 --reload",
+    "build:api": "npm --prefix apps/api run build",
+    "build:web": "npm --prefix apps/web run build",
+    "start:api": "npm --prefix apps/api run start",
+    "start:web": "npm --prefix apps/web run start",
+    "test:api": "npm --prefix apps/api test",
+    "test:web": "npm --prefix apps/web test",
+    "test:py": "python -m pytest services/pricing-analytics/tests -v",
+    "test": "npm run test:py && npm run test:api && npm run test:web",
+    "test:e2e": "playwright test",
+    "seed": "npm --prefix apps/api run seed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0"
+  }
+}

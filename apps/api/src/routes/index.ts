@@ -1,0 +1,11 @@
+﻿export { default as authRoutes } from "./auth.js";
+export { default as productRoutes } from "./products.js";
+export { default as quoteRoutes } from "./quotes.js";
+export { default as policyRoutes } from "./policies.js";
+export { default as claimRoutes } from "./claims.js";
+export { default as reportRoutes } from "./reports.js";
+export { default as auditRoutes } from "./audit.js";
+export { default as webhookRoutes } from "./webhooks.js";
+export { default as adminRoutes } from "./admin.js";
+export { default as dashboardRoutes } from "./dashboard.js";
+export { default as docsRoutes } from "./docs.js";

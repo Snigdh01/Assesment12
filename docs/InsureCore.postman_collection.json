@@ -1,0 +1,385 @@
+{
+  "info": {
+    "_postman_id": "b7c4e2a0-1f3d-4c8e-9a61-0d5f7e2b9c11",
+    "name": "InsureCore API",
+    "description": "InsureCore — Digital Insurance Policy, Underwriting & Claims Platform.\n\nSynthetic data only. Import, set `baseUrl` and sign in with a seed account. The login request stores `accessToken` automatically.\n\nSeed accounts:\n- admin@insurecore.test / Admin@12345\n- agent@insurecore.test / Agent@12345\n- underwriter@insurecore.test / Underwriter@12345\n- claims@insurecore.test / Claims@12345\n- finance@insurecore.test / Finance@12345\n- customer@insurecore.test / Customer@12345",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "rootUrl", "value": "http://localhost:4000" },
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "quoteId", "value": "" },
+    { "key": "policyId", "value": "" },
+    { "key": "claimId", "value": "" },
+    { "key": "documentId", "value": "" },
+    { "key": "appealId", "value": "" },
+    { "key": "settlementKey", "value": "settle-demo-0001" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "00 · Health",
+      "item": [
+        {
+          "name": "Liveness",
+          "request": { "method": "GET", "url": { "raw": "{{rootUrl}}/health", "host": ["{{rootUrl}}"], "path": ["health"] }, "auth": { "type": "noauth" } },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('health ok', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Readiness",
+          "request": { "method": "GET", "url": { "raw": "{{rootUrl}}/ready", "host": ["{{rootUrl}}"], "path": ["ready"] }, "auth": { "type": "noauth" } }
+        },
+        {
+          "name": "OpenAPI JSON",
+          "request": { "method": "GET", "url": { "raw": "{{rootUrl}}/docs/openapi.json", "host": ["{{rootUrl}}"], "path": ["docs", "openapi.json"] }, "auth": { "type": "noauth" } }
+        }
+      ]
+    },
+    {
+      "name": "01 · Auth",
+      "item": [
+        {
+          "name": "Login (stores tokens)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('login succeeded', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('accessToken', body.data.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', body.data.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "noauth" },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"customer@insurecore.test\",\n  \"password\": \"Customer@12345\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Register policyholder",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "noauth" },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"new.policyholder@insurecore.test\",\n  \"password\": \"Str0ng!Passw0rd\",\n  \"fullName\": \"New Synthetic Policyholder\",\n  \"phone\": \"+91-90000-00000\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Current profile",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] } }
+        },
+        {
+          "name": "Refresh tokens",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "noauth" },
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/refresh", "host": ["{{baseUrl}}"], "path": ["auth", "refresh"] }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Products",
+      "item": [
+        {
+          "name": "List products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.length) pm.collectionVariables.set('productId', body.data[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/products", "host": ["{{baseUrl}}"], "path": ["products"] } }
+        }
+      ]
+    },
+    {
+      "name": "03 · Quotes & underwriting",
+      "item": [
+        {
+          "name": "Create quote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.id) pm.collectionVariables.set('quoteId', body.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"sumInsuredCents\": 80000000,\n  \"termMonths\": 12,\n  \"deductibleCents\": 500000,\n  \"coverageCodes\": [],\n  \"riskInputs\": { \"age\": 34, \"priorClaims\": 0, \"claimFreeYears\": 4 }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/quotes", "host": ["{{baseUrl}}"], "path": ["quotes"] }
+          }
+        },
+        {
+          "name": "List quotes",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/quotes?page=1&pageSize=20", "host": ["{{baseUrl}}"], "path": ["quotes"], "query": [{ "key": "page", "value": "1" }, { "key": "pageSize", "value": "20" }] } }
+        },
+        {
+          "name": "Quote detail",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/quotes/{{quoteId}}", "host": ["{{baseUrl}}"], "path": ["quotes", "{{quoteId}}"] } }
+        },
+        {
+          "name": "Underwriting decision (underwriter)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"approved\",\n  \"notes\": \"Risk accepted within appetite.\"\n}" },
+            "url": { "raw": "{{baseUrl}}/quotes/{{quoteId}}/underwriting", "host": ["{{baseUrl}}"], "path": ["quotes", "{{quoteId}}", "underwriting"] }
+          }
+        },
+        {
+          "name": "Accept quote (issues policy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.id) pm.collectionVariables.set('policyId', body.data.id);",
+                  "if (body.data && body.data.policy && body.data.policy.id) pm.collectionVariables.set('policyId', body.data.policy.id);"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "POST", "url": { "raw": "{{baseUrl}}/quotes/{{quoteId}}/accept", "host": ["{{baseUrl}}"], "path": ["quotes", "{{quoteId}}", "accept"] } }
+        }
+      ]
+    },
+    {
+      "name": "04 · Policies",
+      "item": [
+        {
+          "name": "List policies",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/policies?page=1&pageSize=20", "host": ["{{baseUrl}}"], "path": ["policies"], "query": [{ "key": "page", "value": "1" }, { "key": "pageSize", "value": "20" }] } }
+        },
+        {
+          "name": "Policy detail",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/policies/{{policyId}}", "host": ["{{baseUrl}}"], "path": ["policies", "{{policyId}}"] } }
+        },
+        {
+          "name": "Request endorsement",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"add_insured\",\n  \"effectiveDate\": \"2026-12-20\",\n  \"details\": { \"fullName\": \"Synthetic Spouse\", \"relationship\": \"spouse\" }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/policies/{{policyId}}/endorsements", "host": ["{{baseUrl}}"], "path": ["policies", "{{policyId}}", "endorsements"] }
+          }
+        },
+        {
+          "name": "List endorsements",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/policies/{{policyId}}/endorsements", "host": ["{{baseUrl}}"], "path": ["policies", "{{policyId}}", "endorsements"] } }
+        },
+        {
+          "name": "Endorsement decision (underwriter)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"approved\",\n  \"notes\": \"Insured party verified.\"\n}" },
+            "url": { "raw": "{{baseUrl}}/policies/endorsements/{{endorsementId}}/decision", "host": ["{{baseUrl}}"], "path": ["policies", "endorsements", "{{endorsementId}}", "decision"] }
+          }
+        },
+        {
+          "name": "Offer renewal",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}" }] },
+            "url": { "raw": "{{baseUrl}}/policies/{{policyId}}/renewals", "host": ["{{baseUrl}}"], "path": ["policies", "{{policyId}}", "renewals"] }
+          }
+        },
+        {
+          "name": "List renewals",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/policies/{{policyId}}/renewals", "host": ["{{baseUrl}}"], "path": ["policies", "{{policyId}}", "renewals"] } }
+        }
+      ]
+    },
+    {
+      "name": "05 · Claims",
+      "item": [
+        {
+          "name": "Submit claim",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.id) pm.collectionVariables.set('claimId', body.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "claim-submit-{{$timestamp}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policyId\": \"{{policyId}}\",\n  \"incidentDate\": \"2026-12-01\",\n  \"claimType\": \"accident\",\n  \"description\": \"Rear-ended at a junction; bumper and tail-light damage.\",\n  \"amountClaimedCents\": 4500000\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/claims", "host": ["{{baseUrl}}"], "path": ["claims"] }
+          }
+        },
+        {
+          "name": "List claims",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/claims?page=1&pageSize=20", "host": ["{{baseUrl}}"], "path": ["claims"], "query": [{ "key": "page", "value": "1" }, { "key": "pageSize", "value": "20" }] } }
+        },
+        {
+          "name": "Claim detail",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/claims/{{claimId}}", "host": ["{{baseUrl}}"], "path": ["claims", "{{claimId}}"] } }
+        },
+        {
+          "name": "Upload evidence",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fileName\": \"claim-form.txt\",\n  \"mimeType\": \"text/plain\",\n  \"category\": \"claim_form\",\n  \"contentBase64\": \"U3ludGhldGljIGNsYWltIGZvcm0gZm9yIEluc3VyZUNvcmUgZGVtby4=\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/claims/{{claimId}}/documents", "host": ["{{baseUrl}}"], "path": ["claims", "{{claimId}}", "documents"] }
+          }
+        },
+        {
+          "name": "Download evidence",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.id) pm.collectionVariables.set('documentId', body.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/claims/documents/{{documentId}}/download", "host": ["{{baseUrl}}"], "path": ["claims", "documents", "{{documentId}}", "download"] } }
+        },
+        {
+          "name": "Record assessment (claims officer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"findings\": \"Damage verified against photographs and invoice.\",\n  \"coverageEligible\": true,\n  \"recommendedAmountCents\": 4000000,\n  \"exclusions\": []\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/claims/{{claimId}}/assess", "host": ["{{baseUrl}}"], "path": ["claims", "{{claimId}}", "assess"] }
+          }
+        },
+        {
+          "name": "Decide claim (claims officer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"approved\",\n  \"approvedAmountCents\": 4000000,\n  \"notes\": \"Within coverage; deductible applied.\"\n}" },
+            "url": { "raw": "{{baseUrl}}/claims/{{claimId}}/decision", "host": ["{{baseUrl}}"], "path": ["claims", "{{claimId}}", "decision"] }
+          }
+        },
+        {
+          "name": "Lodge appeal",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"The assessed amount excludes the replacement cost of the tail-light assembly, which is covered under the optional add-on.\"\n}" },
+            "url": { "raw": "{{baseUrl}}/claims/{{claimId}}/appeals", "host": ["{{baseUrl}}"], "path": ["claims", "{{claimId}}", "appeals"] }
+          }
+        },
+        {
+          "name": "Appeal decision",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"overturned\",\n  \"notes\": \"Add-on confirmed on the schedule.\",\n  \"approvedAmountCents\": 4000000\n}" },
+            "url": { "raw": "{{baseUrl}}/claims/appeals/{{appealId}}/decision", "host": ["{{baseUrl}}"], "path": ["claims", "appeals", "{{appealId}}", "decision"] }
+          }
+        },
+        {
+          "name": "Settle claim (finance, idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{settlementKey}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"note\": \"Sandbox settlement for demo\"\n}" },
+            "url": { "raw": "{{baseUrl}}/claims/{{claimId}}/settlement", "host": ["{{baseUrl}}"], "path": ["claims", "{{claimId}}", "settlement"] }
+          }
+        },
+        {
+          "name": "List settlements",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/claims/settlements/list", "host": ["{{baseUrl}}"], "path": ["claims", "settlements", "list"] } }
+        }
+      ]
+    },
+    {
+      "name": "06 · Reporting & audit",
+      "item": [
+        { "name": "Summary", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/reports/summary", "host": ["{{baseUrl}}"], "path": ["reports", "summary"] } } },
+        { "name": "Analytics", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/reports/analytics", "host": ["{{baseUrl}}"], "path": ["reports", "analytics"] } } },
+        { "name": "Underwriting risk", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/reports/underwriting", "host": ["{{baseUrl}}"], "path": ["reports", "underwriting"] } } },
+        { "name": "Dashboard", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/dashboard", "host": ["{{baseUrl}}"], "path": ["dashboard"] } } },
+        { "name": "Audit trail", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/audit-logs?page=1&pageSize=25", "host": ["{{baseUrl}}"], "path": ["audit-logs"], "query": [{ "key": "page", "value": "1" }, { "key": "pageSize", "value": "25" }] } } }
+      ]
+    },
+    {
+      "name": "07 · Administration",
+      "item": [
+        { "name": "Customers", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/admin/customers", "host": ["{{baseUrl}}"], "path": ["admin", "customers"] } } },
+        { "name": "Users", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/admin/users", "host": ["{{baseUrl}}"], "path": ["admin", "users"] } } },
+        {
+          "name": "Suspend / reactivate user",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"suspended\"\n}" },
+            "url": { "raw": "{{baseUrl}}/admin/users/{{userId}}/status", "host": ["{{baseUrl}}"], "path": ["admin", "users", "{{userId}}", "status"] }
+          }
+        },
+        { "name": "Integrations", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/admin/integrations", "host": ["{{baseUrl}}"], "path": ["admin", "integrations"] } } }
+      ]
+    }
+  ]
+}
